@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CubeLab v5 - Apprendre, Tester en 3D & Résoudre le Rubik's Cube</title>
+
+<style>
+:root {
+  --bg: #0b0f19;
+  --bg-elev: #111827;
+  --panel: #161f33;
+  --panel-2: #1e293b;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-glow: rgba(99, 102, 241, 0.35);
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --radius: 16px;
+}
+
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --bg-elev: #e2e8f0;
+  --panel: #ffffff;
+  --panel-2: #f8fafc;
+  --border: rgba(15, 23, 42, 0.1);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #4f46e5;
+  --accent-hover: #6366f1;
+  --accent-glow: rgba(79, 70, 229, 0.2);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  line-height: 1.65;
+  transition: background 0.25s, color 0.25s;
+}
+
+/* HEADER */
+header {
+  position: relative;
+  padding: 64px 20px 54px;
+  text-align: center;
+  background: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.28), transparent 45%),
+              radial-gradient(circle at 80% 10%, rgba(236, 72, 153, 0.18), transparent 40%),
+              linear-gradient(135deg, #0f172a, #1e1b4b);
+  color: #f8fafc;
+  overflow: hidden;
+}
+
+header .brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  margin-bottom: 14px;
+}
+
+header h1 {
+  font-size: clamp(36px, 6vw, 56px);
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #fff, #c7d2fe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+header p {
+  margin: 4px auto;
+  max-width: 640px;
+  color: #cbd5e1;
+  font-size: 17px;
+}
+
+.header-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cube-swatches {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid rgba(255,255,255,0.4);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+/* NAV */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+[data-theme="light"] nav {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+nav a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
+}
+
+nav a:hover, nav a.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+#themeToggle {
+  margin-left: 6px;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* LAYOUT */
+main {
+  width: min(1120px, 92%);
+  margin: 32px auto 48px;
+}
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 26px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 72px;
+}
+
+.panel {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 16px 0;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 24px;
+  color: var(--accent-hover);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+[data-theme="light"] h2 { color: var(--accent); }
+
+h3 { margin-top: 0; color: var(--text); font-size: 17px; }
+p, li { color: var(--text); opacity: 0.92; }
+.muted { color: var(--muted); font-size: 14px; }
+
+/* BUTTONS */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  padding: 11px 18px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14.5px;
+  text-decoration: none;
+  transition: transform 0.12s, filter 0.15s, box-shadow 0.15s;
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.button:active:not(:disabled) { transform: translateY(0); }
+.button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+.button.secondary {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.button.success {
+  background: var(--success);
+  color: #052e16;
+  box-shadow: none;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+/* GRIDS & CARDS */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.lesson {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.lesson:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+code {
+  color: var(--accent-hover);
+  background: rgba(99, 102, 241, 0.14);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.92em;
+  font-weight: 600;
+}
+
+[data-theme="light"] code { color: var(--accent); }
+
+.move-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.move-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* LEARNING HUB CHECKLIST */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.check-item:hover { border-color: var(--accent); }
+.check-item.done {
+  border-color: var(--success);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.check-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--success);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.check-item strong { display: block; color: var(--text); }
+.check-item small { color: var(--muted); }
+
+/* SANDBOX / OPEN CUBE NET */
+.sandbox-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.move-pad {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.pad-btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 4px;
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.pad-btn:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.net-wrap {
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.cube-net {
+  display: grid;
+  grid-template-columns: repeat(4, 118px);
+  grid-template-rows: repeat(3, 118px);
+  gap: 8px;
+  justify-content: center;
+  min-width: 500px;
+  margin: 0 auto;
+}
+
+.net-slot {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.net-slot small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.net-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  width: 84px;
+  height: 84px;
+}
+
+.net-cell {
+  border-radius: 4px;
+  border: 1px solid rgba(0,0,0,0.35);
+}
+
+/* QUIZ */
+.quiz-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.quiz-opt {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.quiz-opt:hover { border-color: var(--accent); }
+.quiz-opt.correct { background: rgba(34, 197, 94, 0.2); border-color: var(--success); color: var(--success); font-weight: 600; }
+.quiz-opt.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: var(--danger); }
+
+.score-pill {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.15);
+  color: var(--accent-hover);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* 3D CUBE ILLUSTRATION */
+.cube3d-panel {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(240px, 320px);
+  gap: 20px;
+  align-items: center;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  margin: 18px 0;
+}
+
+@media (max-width: 760px) {
+  .cube3d-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scene3d {
+  width: 100%;
+  height: 290px;
+  perspective: 900px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  position: relative;
+  border-radius: 12px;
+  background: radial-gradient(circle at center, rgba(99, 102, 241, 0.16), transparent 65%);
+}
+
+.scene3d:active { cursor: grabbing; }
+
+.cube3d {
+  --size: 168px;
+  --half: 84px;
+  width: var(--size);
+  height: var(--size);
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(-35deg);
+  transition: transform 0.08s linear;
+}
+
+.cube3d.smooth {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.face3d {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5px;
+  background: #0f172a;
+  border: 2px solid #020617;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35);
+}
+
+.face3d-F { transform: rotateY(0deg) translateZ(var(--half)); }
+.face3d-B { transform: rotateY(180deg) translateZ(var(--half)); }
+.face3d-R { transform: rotateY(90deg) translateZ(var(--half)); }
+.face3d-L { transform: rotateY(-90deg) translateZ(var(--half)); }
+.face3d-U { transform: rotateX(90deg) translateZ(var(--half)); }
+.face3d-D { transform: rotateX(-90deg) translateZ(var(--half)); }
+
+.sticker3d {
+  border-radius: 6px;
+  border: 1.5px solid rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.25);
+  transition: background 0.15s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  position: relative;
+}
+
+.sticker3d.active-face-highlight {
+  box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(255, 255, 255, 0.7);
+}
+
+.face3d.highlight {
+  border-color: var(--accent-hover);
+  box-shadow: 0 0 20px var(--accent-glow), inset 0 0 12px rgba(255, 255, 255, 0.25);
+}
+
+.cube3d-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.78);
+  color: #e2e8f0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.cube3d-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.view-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.preset-btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.preset-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.move-indicator {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13.5px;
+}
+
+.move-indicator strong {
+  color: var(--accent-hover);
+  font-size: 15px;
+}
+
+/* SOLVER & COLOR PALETTE */
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.palette-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+.palette-btn .dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid rgba(0,0,0,0.25);
+}
+
+.palette-btn.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  transform: translateY(-2px);
+}
+
+.faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.cube-face {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  padding: 14px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.cube-face h3 {
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.face-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 210px;
+  margin: 0 auto;
+}
+
+.sticker {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.12s;
+  position: relative;
+}
+
+.sticker:hover:not(:disabled) {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px var(--accent);
+  z-index: 2;
+}
+
+.sticker:disabled {
+  cursor: not-allowed;
+  opacity: 0.92;
+}
+
+.sticker.center::after {
+  content: "•";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(0,0,0,0.45);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+/* VALIDATION CHIPS */
+.count-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.count-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.count-chip.ok { border-color: var(--success); }
+.count-chip.bad { border-color: var(--danger); }
+
+.progress {
+  height: 10px;
+  background: var(--panel);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress div {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--success));
+  transition: width 0.25s ease;
+}
+
+/* SOLUTION MOVES */
+.moves-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.move-pill {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.move-pill.current {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+.move-pill.done {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.step-viewer {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.step-desc strong { font-size: 20px; color: var(--accent-hover); }
+
+/* TIMER */
+.timer-box {
+  text-align: center;
+  padding: 24px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.timer-display {
+  font-size: clamp(44px, 9vw, 68px);
+  font-weight: 800;
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.02em;
+  margin: 8px 0;
+}
+
+.timer-display.running { color: var(--success); }
+
+/* FORMS & REVIEWS */
+input, textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  margin: 6px 0 14px;
+}
+
+input:focus, textarea:focus {
+  outline: 2px solid var(--accent);
+  border-color: transparent;
+}
+
+textarea { min-height: 96px; resize: vertical; }
+
+.stars { display: flex; gap: 6px; margin-bottom: 6px; }
+.star {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 32px;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s, color 0.1s;
+}
+.star:hover { transform: scale(1.15); }
+.star.selected { color: #fbbf24; }
+
+.review {
+  border-top: 1px solid var(--border);
+  padding: 14px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.review-body { flex: 1; }
+.review strong { color: var(--text); }
+.review small { color: var(--muted); }
+.del-review {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.del-review:hover { color: var(--danger); border-color: var(--danger); }
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 28px 16px 40px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  section { padding: 20px 16px; }
+  nav a { font-size: 12.5px; padding: 6px 9px; }
+}
+
+.sync-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.sync-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+.sync-dot.online { background: var(--success); }
+.sync-dot.offline { background: var(--muted); }
+.config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.badge-mode {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(99, 102, 241, 0.16);
+  color: var(--accent-hover);
+  margin-left: 6px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand-badge">🧊 CubeLab v5 · Avis Partagés, Labo 3D & Apprentissage</div>
+  <h1>CubeLab</h1>
+  <p>Comprendre · Apprendre · Mélanger · Résoudre en 3D</p>
+  <p>Un espace complet pour apprendre le Rubik's Cube 3×3, ouvrir le cube à plat, le mélanger à volonté et tester le solveur.</p>
+  <div class="header-actions">
+    <a href="#sandbox" class="button">🎲 Ouvrir le Bac à sable</a>
+    <a href="#apprentissage" class="button secondary">🎓 Coin Apprentissage</a>
+    <a href="#solveur" class="button secondary">✨ Solveur 3D</a>
+  </div>
+  <div class="cube-swatches" aria-hidden="true">
+    <span class="swatch" style="background:#ffffff"></span>
+    <span class="swatch" style="background:#ef4444"></span>
+    <span class="swatch" style="background:#22c55e"></span>
+    <span class="swatch" style="background:#facc15"></span>
+    <span class="swatch" style="background:#f97316"></span>
+    <span class="swatch" style="background:#3b82f6"></span>
+  </div>
+</header>
+
+<nav aria-label="Navigation principale">
+  <a href="#apprentissage">Apprentissage</a>
+  <a href="#bases">Les bases</a>
+  <a href="#mouvements">Mouvements</a>
+  <a href="#methode">Méthode</a>
+  <a href="#exercices">Quiz</a>
+  <a href="#sandbox">Bac à sable</a>
+  <a href="#solveur">Solveur 3D</a>
+  <a href="#chrono">Chrono</a>
+  <a href="#avis">Avis</a>
+  <button id="themeToggle" type="button" title="Changer de thème">☀️</button>
+</nav>
+
+<main>
+
+<!-- NOUVEAU : COIN APPRENTISSAGE -->
+<section id="apprentissage">
+  <h2>🎓 Coin Apprentissage du Rubik's Cube</h2>
+  <p>Suis ce parcours progressif pour apprendre à résoudre ton premier cube sans stress. Ta progression est sauvegardée automatiquement sur cet appareil.</p>
+
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <strong>Ma progression débutant</strong>
+      <span class="score-pill" id="learnProgressText">0 / 7 étapes maîtrisées</span>
+    </div>
+    <div class="progress"><div id="learnProgressBar"></div></div>
+    <div id="learningChecklist" class="checklist"></div>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <article class="lesson">
+      <h3>💡 Astuce : Le Sexy Move</h3>
+      <p>La séquence <code>R U R' U'</code> est la base de tout. Répète-la <strong>6 fois</strong> sur un cube résolu : il revient exactement à son état de départ !</p>
+      <button class="button secondary" type="button" onclick="applySequenceToSandbox(&quot;R U R' U'&quot;)">Tester sur le cube</button>
+    </article>
+    <article class="lesson">
+      <h3>✝️ Astuce : La Croix jaune</h3>
+      <p>L'algorithme <code>F R U R' U' F'</code> permet de passer du point jaune au L, puis à la ligne, puis à la croix jaune.</p>
+      <button class="button secondary" type="button" onclick="applySequenceToSandbox(&quot;F R U R' U' F'&quot;)">Tester sur le cube</button>
+    </article>
+    <article class="lesson">
+      <h3>🔄 Astuce : Sune (Chaise)</h3>
+      <p>La formule <code>R U R' U R U2 R'</code> est idéale pour orienter les arêtes/coins de la dernière face.</p>
+      <button class="button secondary" type="button" onclick="applySequenceToSandbox(&quot;R U R' U R U2 R'&quot;)">Tester sur le cube</button>
+    </article>
+  </div>
+</section>
+
+<!-- 1. BASES -->
+<section id="bases">
+  <h2>1. Comprendre les pièces</h2>
+  <p>Un Rubik's Cube 3×3 est composé de <strong>26 pièces</strong> organisées autour d'un mécanisme central fixe.</p>
+  <div class="grid">
+    <article class="lesson">
+      <h3>🎯 Les 6 centres</h3>
+      <p>1 couleur chacun. Ils sont <strong>fixes</strong> les uns par rapport aux autres et définissent la couleur finale de chaque face.</p>
+    </article>
+    <article class="lesson">
+      <h3>📏 Les 12 arêtes</h3>
+      <p>2 couleurs chacune. Elles se placent entre deux coins et forment les croix sur chaque face.</p>
+    </article>
+    <article class="lesson">
+      <h3>📐 Les 8 coins</h3>
+      <p>3 couleurs chacun. Ils se trouvent aux angles du cube et complètent chaque couche.</p>
+    </article>
+  </div>
+</section>
+
+<!-- 2. MOUVEMENTS -->
+<section id="mouvements">
+  <h2>2. Notation des mouvements</h2>
+  <p>Les lettres viennent de l'anglais. Sans symbole, tourne la face d'un quart de tour dans le <strong>sens horaire</strong> (en la regardant de face).</p>
+  <div class="grid">
+    <article class="lesson move-card"><span class="move-symbol">R</span><h3>Right — Droite</h3><p>Face droite vers le haut.</p></article>
+    <article class="lesson move-card"><span class="move-symbol">L</span><h3>Left — Gauche</h3><p>Face gauche vers le bas.</p></article>
+    <article class="lesson move-card"><span class="move-symbol">U</span><h3>Up — Haut</h3><p>Face du haut vers la gauche.</p></article>
+    <article class="lesson move-card"><span class="move-symbol">D</span><h3>Down — Bas</h3><p>Face du bas vers la droite.</p></article>
+    <article class="lesson move-card"><span class="move-symbol">F</span><h3>Front — Avant</h3><p>Face avant dans le sens horaire.</p></article>
+    <article class="lesson move-card"><span class="move-symbol">B</span><h3>Back — Arrière</h3><p>Face arrière (horaire vue de derrière).</p></article>
+  </div>
+  <div class="panel">
+    <strong>Modificateurs :</strong>
+    <ul>
+      <li><code>R'</code> (prime) : quart de tour dans le sens <strong>inverse</strong> des aiguilles d'une montre.</li>
+      <li><code>U2</code> (deux) : <strong>demi-tour</strong> (180°), le sens n'a pas d'importance.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3. METHODE -->
+<section id="methode">
+  <h2>3. Méthode débutant (7 étapes)</h2>
+  <div class="grid">
+    <article class="lesson">
+      <h3>1. La croix blanche</h3>
+      <p>Place les 4 arêtes blanches autour du centre blanc en alignant leurs couleurs latérales avec les centres.</p>
+    </article>
+    <article class="lesson">
+      <h3>2. Les coins blancs</h3>
+      <p>Insère les 4 coins blancs avec le mouvement magique : <code>R U R' U'</code>.</p>
+    </article>
+    <article class="lesson">
+      <h3>3. Deuxième couronne</h3>
+      <p>Place les 4 arêtes sans jaune pour terminer les deux premiers étages (F2L).</p>
+    </article>
+    <article class="lesson">
+      <h3>4. La croix jaune</h3>
+      <p>Fais apparaître une croix jaune sur le dessus avec <code>F R U R' U' F'</code>.</p>
+    </article>
+    <article class="lesson">
+      <h3>5. Arêtes jaunes</h3>
+      <p>Aligne les arêtes jaunes avec leurs centres (algorithme de la chaise).</p>
+    </article>
+    <article class="lesson">
+      <h3>6. Placement des coins</h3>
+      <p>Positionne les 4 coins jaunes au bon endroit avec <code>U R U' L' U R' U' L</code>.</p>
+    </article>
+    <article class="lesson">
+      <h3>7. Orientation finale</h3>
+      <p>Retourne chaque coin jaune avec <code>R' D' R D</code> jusqu'à ce que tout soit résolu !</p>
+    </article>
+  </div>
+</section>
+
+<!-- 4. QUIZ -->
+<section id="exercices">
+  <h2>4. Quiz rapide</h2>
+  <p>Teste tes connaissances. Score : <span class="score-pill" id="quizScore">0 / 4</span></p>
+  <div id="quizContainer" class="grid"></div>
+</section>
+
+<!-- NOUVEAU : MONDE BAC À SABLE (OUVRIR & MÉLANGER POUR TESTER LE SOLVEUR) -->
+<section id="sandbox">
+  <h2>🎲 Monde Bac à sable : Ouvrir & Mélanger</h2>
+  <p>Manipule le cube librement, <strong>ouvre-le à plat (patron 2D)</strong> pour voir les 6 faces en même temps, mélange-le selon la difficulté et envoie-le directement dans le solveur !</p>
+
+  <div class="panel">
+    <strong>Mélanges rapides pour tester le solveur :</strong>
+    <div class="sandbox-toolbar">
+      <button class="button secondary" type="button" onclick="scrambleCube(5)">Mélange Facile (5)</button>
+      <button class="button secondary" type="button" onclick="scrambleCube(12)">Mélange Moyen (12)</button>
+      <button class="button secondary" type="button" onclick="scrambleCube(20)">Mélange Difficile (20)</button>
+      <button class="button" type="button" onclick="solveAndJump()">✨ Tester le solveur</button>
+      <button class="button secondary" type="button" onclick="toggleNetView()" id="toggleNetBtn">📦 Ouvrir le cube à plat</button>
+      <button class="button secondary" type="button" onclick="resetCube()">↺ Remettre à neuf</button>
+    </div>
+    <p class="muted" id="sandboxLog" style="margin:6px 0 0">Dernière action : cube résolu.</p>
+  </div>
+
+  <div class="panel">
+    <strong>Appliquer des mouvements manuels :</strong>
+    <div class="move-pad" id="movePad"></div>
+  </div>
+
+  <div class="panel" id="netPanel" hidden>
+    <strong>Vue éclatée (cube ouvert à plat) :</strong>
+    <p class="muted" style="margin:4px 0 10px">Dispose les 6 faces en croix (Haut, Gauche, Avant, Droite, Arrière, Bas) pour tout vérifier d'un coup d'œil.</p>
+    <div class="net-wrap">
+      <div class="cube-net" id="cubeNet"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. SOLVEUR 3D -->
+<section id="solveur">
+  <h2>5. Solveur Rubik's Cube 3D</h2>
+  <p>Visualise ton cube en <strong>3D temps réel</strong> : fais glisser pour le tourner, peins les faces avec la palette, puis suis la solution étape par étape.</p>
+
+  <div class="cube3d-panel">
+    <div class="scene3d" id="scene3d" aria-label="Modèle 3D interactif du Rubik's Cube">
+      <div class="cube3d smooth" id="cube3d"></div>
+      <div class="cube3d-badge">Glisse pour tourner le cube en 3D</div>
+    </div>
+    <div class="cube3d-controls">
+      <h3 style="margin-bottom:2px">Vues rapides 3D</h3>
+      <p class="muted" style="margin:0">Chaque couleur peinte ou mouvement met immédiatement à jour le cube 3D.</p>
+      <div class="view-presets">
+        <button class="preset-btn" type="button" onclick="setCubeView(-24, -35)">Isométrique</button>
+        <button class="preset-btn" type="button" onclick="setCubeView(0, 0)">Avant (F)</button>
+        <button class="preset-btn" type="button" onclick="setCubeView(0, 180)">Arrière (B)</button>
+        <button class="preset-btn" type="button" onclick="setCubeView(0, -90)">Droite (R)</button>
+        <button class="preset-btn" type="button" onclick="setCubeView(0, 90)">Gauche (L)</button>
+        <button class="preset-btn" type="button" onclick="setCubeView(-90, 0)">Haut (U)</button>
+      </div>
+      <button class="preset-btn" type="button" onclick="setCubeView(90, 0)" style="width:100%">Voir le Bas (D)</button>
+      <div class="move-indicator" id="moveIndicator3D">
+        <strong>Prêt</strong> : aucun mouvement sélectionné.
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <strong>Orientation obligatoire :</strong> tiens le <strong>Blanc en haut (U)</strong> et le <strong>Vert devant (F)</strong> pendant toute la saisie.
+    <p class="muted" id="notice" style="margin:6px 0 0">Cube initialisé : configuration résolue.</p>
+  </div>
+
+  <h3>1. Choisis ta couleur active</h3>
+  <div id="palette" class="palette" role="radiogroup" aria-label="Palette de couleurs"></div>
+
+  <h3>2. Peins les 6 faces</h3>
+  <div id="faces" class="faces"></div>
+
+  <div class="panel">
+    <h3>Vérification en temps réel</h3>
+    <div id="colorCount" class="count-chips"></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <p id="validationStatus" class="muted" style="margin-bottom:0"></p>
+  </div>
+
+  <div class="btn-row">
+    <button class="button" id="solveButton" onclick="solveCube()">✨ Résoudre mon cube</button>
+    <button class="button secondary" onclick="scrambleCube(16)">🎲 Mélanger aléatoirement</button>
+    <button class="button secondary" onclick="resetCube()">↺ Réinitialiser</button>
+  </div>
+
+  <div class="panel">
+    <h3>Résultat du solveur</h3>
+    <p id="solverStatus" class="muted">Le solveur est prêt.</p>
+    <div id="movesContainer" class="moves-list"></div>
+    <div id="stepViewer" class="step-viewer" hidden>
+      <div class="step-desc">
+        <div class="muted" id="stepCounter">Étape 1 / 1</div>
+        <strong id="stepMove">R</strong> — <span id="stepText">Face droite : quart de tour horaire.</span>
+      </div>
+      <div class="btn-row" style="margin:0">
+        <button class="button secondary" onclick="stepNav(-1)">← Précédent</button>
+        <button class="button" onclick="stepNav(1)">Suivant →</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="button secondary" id="copyBtn" onclick="copySolution()">📋 Copier la solution</button>
+    </div>
+  </div>
+</section>
+
+<!-- 6. CHRONOMÈTRE -->
+<section id="chrono">
+  <h2>6. Chronomètre de Speedcubing</h2>
+  <p>Appuie sur le bouton ou sur la touche <strong>Espace</strong> pour démarrer / arrêter le chrono.</p>
+  <div class="timer-box">
+    <div class="muted" id="bestTimeLabel">Meilleur temps : —</div>
+    <div id="timerDisplay" class="timer-display">00.00</div>
+    <div class="btn-row" style="justify-content:center">
+      <button class="button" id="timerBtn" onclick="toggleTimer()">▶ Démarrer</button>
+      <button class="button secondary" onclick="resetTimer()">↺ Remettre à zéro</button>
+    </div>
+  </div>
+</section>
+
+<!-- 7. AVIS PARTAGÉS -->
+<section id="avis">
+  <h2>7. Avis de la communauté CubeLab <span class="badge-mode" id="syncBadge">Mode local</span></h2>
+  <p>Connecte les avis entre utilisateurs via une base partagée (Firebase Realtime Database / API JSON) ou garde un repli local si hors ligne.</p>
+
+  <div class="sync-bar">
+    <div class="sync-status">
+      <span class="sync-dot offline" id="syncDot"></span>
+      <span id="syncText">Mode local (aucun serveur connecté)</span>
+    </div>
+    <div class="btn-row" style="margin:0">
+      <button class="button secondary" type="button" onclick="syncReviews(true)">🔄 Actualiser</button>
+      <button class="button secondary" type="button" onclick="toggleSyncConfig()">⚙️ Configurer le serveur</button>
+    </div>
+  </div>
+
+  <div class="panel" id="syncConfigPanel" hidden>
+    <h3>Connexion multi-utilisateurs</h3>
+    <p class="muted" style="margin-top:0">Entre l'URL racine d'une <strong>Firebase Realtime Database</strong> (ex. <code>https://mon-projet-default-rtdb.firebaseio.com</code>) et un salon pour partager les avis en direct entre tous les visiteurs.</p>
+    <div class="config-grid">
+      <div>
+        <label for="dbUrlInput">URL Base partagée (Firebase RTDB)</label>
+        <input id="dbUrlInput" type="url" placeholder="https://...-default-rtdb.firebaseio.com">
+      </div>
+      <div>
+        <label for="roomInput">Salon / Espace</label>
+        <input id="roomInput" maxlength="40" value="cubelab-public" placeholder="cubelab-public">
+      </div>
+    </div>
+    <div class="btn-row" style="margin:0">
+      <button class="button" type="button" onclick="saveSyncConfig()">Connecter et synchroniser</button>
+      <button class="button secondary" type="button" onclick="clearSyncConfig()">Repasser en local</button>
+    </div>
+  </div>
+
+  <label for="visitorName">Pseudo (facultatif)</label>
+  <input id="visitorName" maxlength="30" placeholder="Ex : Lucas">
+
+  <h3>Ta note</h3>
+  <div class="stars" role="group" aria-label="Note sur 5">
+    <button class="star" type="button" data-value="1" aria-label="1 étoile">★</button>
+    <button class="star" type="button" data-value="2" aria-label="2 étoiles">★</button>
+    <button class="star" type="button" data-value="3" aria-label="3 étoiles">★</button>
+    <button class="star" type="button" data-value="4" aria-label="4 étoiles">★</button>
+    <button class="star" type="button" data-value="5" aria-label="5 étoiles">★</button>
+  </div>
+  <p id="ratingLabel" class="muted">Aucune note sélectionnée.</p>
+
+  <label for="commentText">Ton commentaire</label>
+  <textarea id="commentText" maxlength="500" placeholder="Qu'as-tu pensé du site, du bac à sable ou du solveur 3D ?"></textarea>
+
+  <button class="button" id="publishReviewBtn" onclick="addReview()">Publier mon avis</button>
+  <p id="reviewMessage" class="muted"></p>
+
+  <div class="panel">
+    <h3 id="averageRating">Pas encore de note.</h3>
+    <div id="reviewsList"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>CubeLab</strong> · Un cube, six faces, des possibilités infinies.</p>
+</footer>
+
+<script>
+/* ================= THÈME CLAIR / SOMBRE ================= */
+const themeToggle = document.getElementById("themeToggle");
+const savedTheme = localStorage.getItem("cubeLabTheme") || "dark";
+document.documentElement.setAttribute("data-theme", savedTheme);
+themeToggle.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("cubeLabTheme", next);
+  themeToggle.textContent = next === "dark" ? "☀️" : "🌙";
+});
+
+/* ================= COIN APPRENTISSAGE (CHECKLIST) ================= */
+const learningSteps = [
+  { id: "s1", title: "1. Faire la croix blanche", desc: "Aligne les 4 arêtes blanches avec leurs centres latéraux." },
+  { id: "s2", title: "2. Placer les 4 coins blancs", desc: "Utilise R U R' U' pour terminer la première face." },
+  { id: "s3", title: "3. Réussir la deuxième couronne", desc: "Insère les 4 arêtes sans jaune." },
+  { id: "s4", title: "4. Former la croix jaune", desc: "Applique F R U R' U' F' jusqu'à obtenir une croix." },
+  { id: "s5", title: "5. Aligner les arêtes jaunes", desc: "Fais correspondre les arêtes jaunes avec les centres." },
+  { id: "s6", title: "6. Placer les 4 coins jaunes", desc: "Applique U R U' L' U R' U' L pour les mettre au bon endroit." },
+  { id: "s7", title: "7. Orienter les derniers coins", desc: "Termine le cube avec R' D' R D !" }
+];
+
+function getLearnState() {
+  try { return JSON.parse(localStorage.getItem("cubeLabLearn") || "{}"); }
+  catch { return {}; }
+}
+
+function renderLearningChecklist() {
+  const state = getLearnState();
+  const container = document.getElementById("learningChecklist");
+  container.innerHTML = "";
+  let doneCount = 0;
+
+  learningSteps.forEach(step => {
+    const checked = !!state[step.id];
+    if (checked) doneCount++;
+    const label = document.createElement("label");
+    label.className = "check-item" + (checked ? " done" : "");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = checked;
+    cb.onchange = () => {
+      const next = getLearnState();
+      next[step.id] = cb.checked;
+      localStorage.setItem("cubeLabLearn", JSON.stringify(next));
+      renderLearningChecklist();
+    };
+    const info = document.createElement("div");
+    info.innerHTML = `<strong>${step.title}</strong><small>${step.desc}</small>`;
+    label.append(cb, info);
+    container.appendChild(label);
+  });
+
+  document.getElementById("learnProgressText").textContent = `${doneCount} / ${learningSteps.length} étapes maîtrisées`;
+  document.getElementById("learnProgressBar").style.width = `${(doneCount / learningSteps.length) * 100}%`;
+}
+
+/* ================= QUIZ INTERACTIF ================= */
+const quizData = [
+  { q: "Combien de couleurs possède une pièce d'arête ?", opts: ["1", "2", "3"], ans: 1 },
+  { q: "Quelle lettre représente la face du haut ?", opts: ["T", "H", "U"], ans: 2 },
+  { q: "Que signifie l'apostrophe dans R' ?", opts: ["Demi-tour", "Quart de tour inverse", "Deux fois"], ans: 1 },
+  { q: "Quelles pièces ne changent jamais de place entre elles ?", opts: ["Les centres", "Les arêtes", "Les coins"], ans: 0 }
+];
+let quizAnswered = new Map();
+
+function renderQuiz() {
+  const container = document.getElementById("quizContainer");
+  container.innerHTML = "";
+  quizData.forEach((item, i) => {
+    const card = document.createElement("article");
+    card.className = "lesson";
+    const title = document.createElement("h3");
+    title.textContent = `Question ${i + 1}`;
+    const p = document.createElement("p");
+    p.textContent = item.q;
+    const opts = document.createElement("div");
+    opts.className = "quiz-options";
+
+    item.opts.forEach((opt, j) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quiz-opt";
+      btn.textContent = opt;
+      btn.onclick = () => {
+        if (quizAnswered.has(i)) return;
+        const ok = j === item.ans;
+        quizAnswered.set(i, ok);
+        btn.classList.add(ok ? "correct" : "wrong");
+        if (!ok) opts.children[item.ans].classList.add("correct");
+        const score = [...quizAnswered.values()].filter(Boolean).length;
+        document.getElementById("quizScore").textContent = `${score} / ${quizData.length}`;
+      };
+      opts.appendChild(btn);
+    });
+    card.append(title, p, opts);
+    container.appendChild(card);
+  });
+}
+
+/* ================= CUBE, PALETTE, 2D NET & 3D ================= */
+const faceOrder = ["U", "R", "F", "D", "L", "B"];
+const allMoves = ["R", "R'", "R2", "L", "L'", "L2", "U", "U'", "U2", "D", "D'", "D2", "F", "F'", "F2", "B", "B'", "B2"];
+const colors = {
+  U: { name: "Blanc",  hex: "#ffffff" },
+  R: { name: "Rouge",  hex: "#ef4444" },
+  F: { name: "Vert",   hex: "#22c55e" },
+  D: { name: "Jaune",  hex: "#facc15" },
+  L: { name: "Orange", hex: "#f97316" },
+  B: { name: "Bleu",   hex: "#3b82f6" }
+};
+const faceNames = {
+  U: "Haut (U) · Blanc",
+  R: "Droite (R) · Rouge",
+  F: "Avant (F) · Vert",
+  D: "Bas (D) · Jaune",
+  L: "Gauche (L) · Orange",
+  B: "Arrière (B) · Bleu"
+};
+const moveDescriptions = {
+  R: "Face droite : quart de tour horaire (vers le haut).",
+  "R'": "Face droite : quart de tour inverse (vers le bas).",
+  R2: "Face droite : demi-tour (180°).",
+  L: "Face gauche : quart de tour horaire (vers le bas).",
+  "L'": "Face gauche : quart de tour inverse (vers le haut).",
+  L2: "Face gauche : demi-tour (180°).",
+  U: "Face du haut : quart de tour horaire (vers la gauche).",
+  "U'": "Face du haut : quart de tour inverse (vers la droite).",
+  U2: "Face du haut : demi-tour (180°).",
+  D: "Face du bas : quart de tour horaire (vers la droite).",
+  "D'": "Face du bas : quart de tour inverse (vers la gauche).",
+  D2: "Face du bas : demi-tour (180°).",
+  F: "Face avant : quart de tour horaire.",
+  "F'": "Face avant : quart de tour inverse.",
+  F2: "Face avant : demi-tour (180°).",
+  B: "Face arrière : quart de tour horaire.",
+  "B'": "Face arrière : quart de tour inverse.",
+  B2: "Face arrière : demi-tour (180°)."
+};
+const faceViewAngles = {
+  F: [-18, -18],
+  B: [-18, 162],
+  R: [-18, -72],
+  L: [-18, 72],
+  U: [-68, -25],
+  D: [68, -25]
+};
+
+let cubeState = {};
+let activeColor = "U";
+let solverWorker = null;
+let pendingSolve = false;
+let solutionMoves = [];
+let currentStep = 0;
+
+/* BAC À SABLE : PATRON 2D & PAD DE MOUVEMENTS */
+function renderMovePad() {
+  const pad = document.getElementById("movePad");
+  pad.innerHTML = "";
+  allMoves.forEach(m => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pad-btn";
+    btn.textContent = m;
+    btn.title = moveDescriptions[m] || m;
+    btn.onclick = () => applySequenceToSandbox(m);
+    pad.appendChild(btn);
+  });
+}
+
+function toggleNetView() {
+  const panel = document.getElementById("netPanel");
+  const btn = document.getElementById("toggleNetBtn");
+  panel.hidden = !panel.hidden;
+  btn.textContent = panel.hidden ? "📦 Ouvrir le cube à plat" : "📦 Fermer le cube à plat";
+  if (!panel.hidden) renderCubeNet();
+}
+
+function renderCubeNet() {
+  const net = document.getElementById("cubeNet");
+  if (!net) return;
+  net.innerHTML = "";
+  const layout = [
+    [null, "U", null, null],
+    ["L",  "F", "R",  "B"],
+    [null, "D", null, null]
+  ];
+  layout.forEach(row => {
+    row.forEach(face => {
+      if (!face) {
+        const empty = document.createElement("div");
+        net.appendChild(empty);
+        return;
+      }
+      const slot = document.createElement("div");
+      slot.className = "net-slot";
+      const label = document.createElement("small");
+      label.textContent = `${face} · ${colors[face].name}`;
+      const grid = document.createElement("div");
+      grid.className = "net-grid";
+      cubeState[face].forEach(val => {
+        const cell = document.createElement("div");
+        cell.className = "net-cell";
+        cell.style.background = colors[val].hex;
+        grid.appendChild(cell);
+      });
+      slot.append(label, grid);
+      net.appendChild(slot);
+    });
+  });
+}
+
+function applySequenceToSandbox(seq) {
+  const facelets = faceOrder.map(f => cubeState[f].join("")).join("");
+  document.getElementById("sandboxLog").textContent = `Mouvement appliqué : ${seq}`;
+  createSolverWorker();
+  solverWorker.postMessage({ type: "apply", facelets, moves: seq });
+}
+
+function solveAndJump() {
+  document.getElementById("solveur").scrollIntoView({ behavior: "smooth" });
+  solveCube();
+}
+
+/* ROTATION 3D INTERACTIVE */
+let rotX = -24;
+let rotY = -35;
+let isDragging = false;
+let startX = 0;
+let startY = 0;
+const scene3d = document.getElementById("scene3d");
+const cube3d = document.getElementById("cube3d");
+
+function applyCubeTransform(smooth = false) {
+  cube3d.classList.toggle("smooth", smooth);
+  cube3d.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+}
+
+function setCubeView(x, y) {
+  rotX = x;
+  rotY = y;
+  applyCubeTransform(true);
+}
+
+scene3d.addEventListener("pointerdown", e => {
+  isDragging = true;
+  startX = e.clientX;
+  startY = e.clientY;
+  scene3d.setPointerCapture(e.pointerId);
+});
+
+scene3d.addEventListener("pointermove", e => {
+  if (!isDragging) return;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+  startX = e.clientX;
+  startY = e.clientY;
+  rotY += dx * 0.55;
+  rotX = Math.max(-90, Math.min(90, rotX - dy * 0.55));
+  applyCubeTransform(false);
+});
+
+scene3d.addEventListener("pointerup", () => { isDragging = false; });
+scene3d.addEventListener("pointercancel", () => { isDragging = false; });
+
+function renderCube3D(highlightFace = null) {
+  cube3d.innerHTML = "";
+  faceOrder.forEach(face => {
+    const faceEl = document.createElement("div");
+    faceEl.className = `face3d face3d-${face}` + (highlightFace === face ? " highlight" : "");
+    cubeState[face].forEach(val => {
+      const s = document.createElement("div");
+      s.className = "sticker3d" + (highlightFace === face ? " active-face-highlight" : "");
+      s.style.background = colors[val].hex;
+      faceEl.appendChild(s);
+    });
+    cube3d.appendChild(faceEl);
+  });
+}
+
+function renderPalette() {
+  const container = document.getElementById("palette");
+  container.innerHTML = "";
+  faceOrder.forEach(c => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "palette-btn" + (c === activeColor ? " active" : "");
+    btn.innerHTML = `<span class="dot" style="background:${colors[c].hex}"></span>${colors[c].name}`;
+    btn.onclick = () => {
+      activeColor = c;
+      renderPalette();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function resetCube() {
+  faceOrder.forEach(f => cubeState[f] = Array(9).fill(f));
+  renderFaces();
+  renderCube3D(null);
+  renderCubeNet();
+  updateValidation();
+  solutionMoves = [];
+  currentStep = 0;
+  document.getElementById("movesContainer").innerHTML = "";
+  document.getElementById("stepViewer").hidden = true;
+  document.getElementById("moveIndicator3D").innerHTML = "<strong>Prêt</strong> : cube résolu affiché en 3D.";
+  document.getElementById("notice").textContent = "Cube réinitialisé : configuration résolue.";
+  document.getElementById("sandboxLog").textContent = "Dernière action : cube remis à neuf.";
+  document.getElementById("solverStatus").textContent = "Le solveur est prêt.";
+}
+
+function renderFaces() {
+  const container = document.getElementById("faces");
+  container.innerHTML = "";
+  faceOrder.forEach(face => {
+    const card = document.createElement("div");
+    card.className = "cube-face";
+    const title = document.createElement("h3");
+    title.textContent = faceNames[face];
+    const grid = document.createElement("div");
+    grid.className = "face-grid";
+
+    cubeState[face].forEach((val, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sticker" + (idx === 4 ? " center" : "");
+      btn.style.background = colors[val].hex;
+      btn.title = idx === 4 ? `Centre fixe : ${colors[face].name}` : `${faceNames[face]} — case ${idx + 1}`;
+      if (idx === 4) {
+        btn.disabled = true;
+      } else {
+        btn.onclick = () => {
+          cubeState[face][idx] = activeColor;
+          btn.style.background = colors[activeColor].hex;
+          renderCube3D(face);
+          renderCubeNet();
+          updateValidation();
+          document.getElementById("notice").textContent = "Cube modifié. Les vues 2D et 3D sont synchronisées.";
+        };
+      }
+      grid.appendChild(btn);
+    });
+    card.append(title, grid);
+    container.appendChild(card);
+  });
+}
+
+function updateValidation() {
+  const counts = {};
+  faceOrder.forEach(c => counts[c] = 0);
+  faceOrder.forEach(f => cubeState[f].forEach(c => counts[c]++));
+
+  const chips = document.getElementById("colorCount");
+  chips.innerHTML = "";
+  let completed = 0;
+  faceOrder.forEach(c => {
+    const ok = counts[c] === 9;
+    if (ok) completed++;
+    const chip = document.createElement("span");
+    chip.className = "count-chip " + (ok ? "ok" : "bad");
+    chip.innerHTML = `<span style="width:12px;height:12px;border-radius:3px;background:${colors[c].hex};border:1px solid rgba(0,0,0,0.25);display:inline-block"></span>${colors[c].name} : ${counts[c]}/9`;
+    chips.appendChild(chip);
+  });
+
+  document.getElementById("progressBar").style.width = (completed / 6 * 100) + "%";
+  const valid = completed === 6;
+  document.getElementById("solveButton").disabled = !valid || pendingSolve;
+  document.getElementById("validationStatus").textContent = valid
+    ? "✅ Les six couleurs sont complètes (9/9). Tu peux lancer le solveur !"
+    : "Il faut exactement 9 cases de chaque couleur pour lancer la résolution.";
+}
+
+/* MÉLANGE ALÉATOIRE VALIDE */
+function scrambleCube(length = 16) {
+  let seq = [];
+  let lastFace = "";
+  for (let i = 0; i < length; i++) {
+    let m;
+    do { m = allMoves[Math.floor(Math.random() * allMoves.length)]; } while (m[0] === lastFace);
+    lastFace = m[0];
+    seq.push(m);
+  }
+  document.getElementById("solverStatus").textContent = "Mélange en cours via le moteur...";
+  document.getElementById("sandboxLog").textContent = `Mélange (${length} mouvements) : ${seq.join(" ")}`;
+  createSolverWorker();
+  solverWorker.postMessage({ type: "scramble", moves: seq.join(" ") });
+}
+
+/* SOLVEUR WEB WORKER */
+function createSolverWorker() {
+  if (solverWorker) return;
+  const workerCode = `
+    let initialized = false;
+    function loadLibs() {
+      if (!self.Cube) {
+        importScripts(
+          "https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.js",
+          "https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/solve.js"
+        );
+      }
+    }
+    self.onmessage = function(event) {
+      const data = event.data;
+      try {
+        loadLibs();
+        if (data.type === "scramble") {
+          const c = new Cube();
+          c.move(data.moves);
+          self.postMessage({ type: "scrambled", facelets: c.asString(), moves: data.moves });
+          return;
+        }
+        if (data.type === "apply") {
+          const c = Cube.fromString(data.facelets);
+          c.move(data.moves);
+          self.postMessage({ type: "applied", facelets: c.asString(), moves: data.moves });
+          return;
+        }
+        if (data.type === "solve") {
+          if (!initialized) {
+            self.postMessage({ type: "status", message: "Préparation du moteur de résolution (1ère fois uniquement)..." });
+            Cube.initSolver();
+            initialized = true;
+          }
+          const c = Cube.fromString(data.facelets);
+          const ans = c.solve();
+          self.postMessage({ type: "result", solution: ans || "" });
+        }
+      } catch (e) {
+        self.postMessage({ type: "error", message: e.message || "Configuration invalide." });
+      }
+    };
+  `;
+  solverWorker = new Worker(URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" })));
+
+  solverWorker.onmessage = ({ data }) => {
+    if (data.type === "status") {
+      document.getElementById("solverStatus").textContent = data.message;
+    } else if (data.type === "scrambled" || data.type === "applied") {
+      const str = data.facelets;
+      faceOrder.forEach((f, idx) => {
+        cubeState[f] = str.slice(idx * 9, idx * 9 + 9).split("");
+      });
+      renderFaces();
+      renderCube3D(null);
+      renderCubeNet();
+      updateValidation();
+      solutionMoves = [];
+      document.getElementById("movesContainer").innerHTML = "";
+      document.getElementById("stepViewer").hidden = true;
+      if (data.type === "scrambled") {
+        document.getElementById("moveIndicator3D").innerHTML = "<strong>Mélangé</strong> : clique sur « Résoudre mon cube ».";
+        document.getElementById("notice").textContent = "Mélange appliqué : " + data.moves;
+        document.getElementById("solverStatus").textContent = "Cube mélangé ! Clique sur « Résoudre mon cube ».";
+      } else {
+        document.getElementById("notice").textContent = "Séquence appliquée : " + data.moves;
+      }
+    } else if (data.type === "result") {
+      pendingSolve = false;
+      updateValidation();
+      const raw = data.solution.trim();
+      solutionMoves = raw ? raw.split(/\s+/) : [];
+      currentStep = 0;
+      if (!solutionMoves.length) {
+        document.getElementById("solverStatus").textContent = "Ton cube est déjà résolu !";
+        document.getElementById("movesContainer").innerHTML = "";
+        document.getElementById("stepViewer").hidden = true;
+        renderCube3D(null);
+      } else {
+        document.getElementById("solverStatus").textContent = `✅ Solution trouvée en ${solutionMoves.length} mouvements !`;
+        renderSolutionMoves();
+      }
+    } else if (data.type === "error") {
+      pendingSolve = false;
+      updateValidation();
+      document.getElementById("solverStatus").textContent = "❌ Configuration impossible : " + data.message;
+    }
+  };
+  solverWorker.onerror = () => {
+    pendingSolve = false;
+    updateValidation();
+    document.getElementById("solverStatus").textContent = "Erreur de chargement du moteur (vérifie ta connexion Internet).";
+  };
+}
+
+function solveCube() {
+  if (pendingSolve) return;
+  const facelets = faceOrder.map(f => cubeState[f].join("")).join("");
+  pendingSolve = true;
+  document.getElementById("solveButton").disabled = true;
+  document.getElementById("solverStatus").textContent = "Calcul en cours...";
+  createSolverWorker();
+  solverWorker.postMessage({ type: "solve", facelets });
+}
+
+function renderSolutionMoves() {
+  const container = document.getElementById("movesContainer");
+  container.innerHTML = "";
+  solutionMoves.forEach((m, idx) => {
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "move-pill" + (idx === currentStep ? " current" : idx < currentStep ? " done" : "");
+    pill.textContent = m;
+    pill.onclick = () => { currentStep = idx; renderSolutionMoves(); };
+    container.appendChild(pill);
+  });
+  const viewer = document.getElementById("stepViewer");
+  viewer.hidden = false;
+  const move = solutionMoves[currentStep];
+  const faceLetter = move[0];
+  document.getElementById("stepCounter").textContent = `Étape ${currentStep + 1} / ${solutionMoves.length}`;
+  document.getElementById("stepMove").textContent = move;
+  document.getElementById("stepText").textContent = moveDescriptions[move] || "Effectue cette rotation.";
+
+  renderCube3D(faceLetter);
+  if (faceViewAngles[faceLetter]) {
+    setCubeView(faceViewAngles[faceLetter][0], faceViewAngles[faceLetter][1]);
+  }
+  document.getElementById("moveIndicator3D").innerHTML =
+    `<strong>Mouvement ${currentStep + 1} : ${move}</strong><br>${moveDescriptions[move] || ""}`;
+}
+
+function stepNav(delta) {
+  if (!solutionMoves.length) return;
+  currentStep = Math.max(0, Math.min(solutionMoves.length - 1, currentStep + delta));
+  renderSolutionMoves();
+}
+
+async function copySolution() {
+  if (!solutionMoves.length) return;
+  try {
+    await navigator.clipboard.writeText(solutionMoves.join(" "));
+    const btn = document.getElementById("copyBtn");
+    const old = btn.textContent;
+    btn.textContent = "✅ Copié !";
+    setTimeout(() => btn.textContent = old, 1800);
+  } catch {
+    document.getElementById("solverStatus").textContent = "Impossible de copier automatiquement.";
+  }
+}
+
+/* ================= CHRONOMÈTRE ================= */
+let timerRunning = false;
+let timerStart = 0;
+let timerRAF = null;
+let bestTime = parseFloat(localStorage.getItem("cubeLabBestTime") || "0");
+
+function updateBestDisplay() {
+  document.getElementById("bestTimeLabel").textContent =
+    bestTime > 0 ? `Meilleur temps : ${bestTime.toFixed(2)} s` : "Meilleur temps : —";
+}
+
+function toggleTimer() {
+  const disp = document.getElementById("timerDisplay");
+  const btn = document.getElementById("timerBtn");
+  if (!timerRunning) {
+    timerRunning = true;
+    timerStart = performance.now();
+    disp.classList.add("running");
+    btn.textContent = "■ Arrêter";
+    const tick = () => {
+      if (!timerRunning) return;
+      const elapsed = (performance.now() - timerStart) / 1000;
+      disp.textContent = elapsed.toFixed(2);
+      timerRAF = requestAnimationFrame(tick);
+    };
+    tick();
+  } else {
+    timerRunning = false;
+    cancelAnimationFrame(timerRAF);
+    const elapsed = (performance.now() - timerStart) / 1000;
+    disp.textContent = elapsed.toFixed(2);
+    disp.classList.remove("running");
+    btn.textContent = "▶ Démarrer";
+    if (bestTime === 0 || elapsed < bestTime) {
+      bestTime = elapsed;
+      localStorage.setItem("cubeLabBestTime", String(bestTime));
+      updateBestDisplay();
+    }
+  }
+}
+
+function resetTimer() {
+  timerRunning = false;
+  cancelAnimationFrame(timerRAF);
+  document.getElementById("timerDisplay").textContent = "00.00";
+  document.getElementById("timerDisplay").classList.remove("running");
+  document.getElementById("timerBtn").textContent = "▶ Démarrer";
+}
+
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    toggleTimer();
+  }
+});
+
+/* ================= AVIS PARTAGÉS (MULTI-UTILISATEURS) ================= */
+let selectedRating = 0;
+let sharedReviewsCache = [];
+let pollTimer = null;
+
+function getSyncConfig() {
+  try {
+    return JSON.parse(localStorage.getItem("cubeLabSyncConfig") || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function getReviewEndpoint() {
+  const cfg = getSyncConfig();
+  const base = (cfg.dbUrl || "").trim().replace(/\/+$/, "");
+  const room = (cfg.room || "cubelab-public").trim().replace(/[^a-zA-Z0-9_-]/g, "") || "cubelab-public";
+  if (!base) return null;
+  return `${base}/reviews/${room}.json`;
+}
+
+function setSyncUI(mode, text) {
+  const dot = document.getElementById("syncDot");
+  const label = document.getElementById("syncText");
+  const badge = document.getElementById("syncBadge");
+  dot.classList.remove("online", "offline");
+  if (mode === "online") {
+    dot.classList.add("online");
+    badge.textContent = "Connecté";
+  } else {
+    dot.classList.add("offline");
+    badge.textContent = "Mode local";
+  }
+  label.textContent = text;
+}
+
+function toggleSyncConfig() {
+  const panel = document.getElementById("syncConfigPanel");
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) {
+    const cfg = getSyncConfig();
+    document.getElementById("dbUrlInput").value = cfg.dbUrl || "";
+    document.getElementById("roomInput").value = cfg.room || "cubelab-public";
+  }
+}
+
+function saveSyncConfig() {
+  const dbUrl = document.getElementById("dbUrlInput").value.trim();
+  const room = document.getElementById("roomInput").value.trim() || "cubelab-public";
+  localStorage.setItem("cubeLabSyncConfig", JSON.stringify({ dbUrl, room }));
+  document.getElementById("syncConfigPanel").hidden = true;
+  startPolling();
+  syncReviews(true);
+}
+
+function clearSyncConfig() {
+  localStorage.removeItem("cubeLabSyncConfig");
+  document.getElementById("dbUrlInput").value = "";
+  document.getElementById("roomInput").value = "cubelab-public";
+  document.getElementById("syncConfigPanel").hidden = true;
+  stopPolling();
+  setSyncUI("offline", "Mode local (aucun serveur connecté)");
+  startPolling();
+syncReviews(false);
+renderReviews();
+}
+
+function getLocalReviews() {
+  try { return JSON.parse(localStorage.getItem("cubeLabReviews") || "[]"); }
+  catch { return []; }
+}
+
+function saveLocalReviews(reviews) {
+  try { localStorage.setItem("cubeLabReviews", JSON.stringify(reviews)); }
+  catch {}
+}
+
+async function fetchSharedReviews() {
+  const endpoint = getReviewEndpoint();
+  if (!endpoint) return null;
+  const res = await fetch(endpoint, { cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  if (!data || typeof data !== "object") return [];
+  return Object.entries(data)
+    .map(([key, val]) => ({ ...val, _key: key }))
+    .sort((a, b) => (b.id || 0) - (a.id || 0));
+}
+
+async function syncReviews(showFeedback = false) {
+  const endpoint = getReviewEndpoint();
+  if (!endpoint) {
+    setSyncUI("offline", "Mode local — configure une base Firebase pour partager entre utilisateurs");
+    startPolling();
+syncReviews(false);
+renderReviews();
+    return;
+  }
+  try {
+    const remote = await fetchSharedReviews();
+    sharedReviewsCache = remote;
+    saveLocalReviews(remote);
+    const cfg = getSyncConfig();
+    setSyncUI("online", `Connecté au salon « ${cfg.room || "cubelab-public"} » · ${remote.length} avis`);
+    startPolling();
+syncReviews(false);
+renderReviews();
+    if (showFeedback) {
+      document.getElementById("reviewMessage").textContent = "🔄 Avis synchronisés avec la communauté.";
+    }
+  } catch (err) {
+    setSyncUI("offline", `Hors ligne / repli local (${err.message})`);
+    startPolling();
+syncReviews(false);
+renderReviews();
+  }
+}
+
+function startPolling() {
+  stopPolling();
+  if (!getReviewEndpoint()) return;
+  pollTimer = setInterval(() => syncReviews(false), 12000);
+}
+
+function stopPolling() {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+}
+
+function chooseRating(value) {
+  selectedRating = value;
+  document.querySelectorAll(".star").forEach(b => {
+    b.classList.toggle("selected", Number(b.dataset.value) <= value);
+  });
+  document.getElementById("ratingLabel").textContent = value
+    ? `${value} étoile(s) sur 5 sélectionnée(s).`
+    : "Aucune note sélectionnée.";
+}
+
+document.querySelectorAll(".star").forEach(b => {
+  b.addEventListener("click", () => chooseRating(Number(b.dataset.value)));
+});
+
+async function addReview() {
+  const msg = document.getElementById("reviewMessage");
+  const comment = document.getElementById("commentText").value.trim();
+  const name = document.getElementById("visitorName").value.trim();
+  if (!selectedRating) { msg.textContent = "Choisis une note avant de publier."; return; }
+  if (!comment) { msg.textContent = "Écris un commentaire avant de publier."; return; }
+
+  const review = {
+    id: Date.now(),
+    name: name || "Visiteur",
+    rating: selectedRating,
+    comment,
+    date: new Date().toLocaleDateString("fr-FR")
+  };
+
+  const endpoint = getReviewEndpoint();
+  const btn = document.getElementById("publishReviewBtn");
+  btn.disabled = true;
+
+  if (endpoint) {
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(review)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      document.getElementById("commentText").value = "";
+      document.getElementById("visitorName").value = "";
+      chooseRating(0);
+      msg.textContent = "✅ Avis publié et partagé avec tous les utilisateurs !";
+      await syncReviews(false);
+      btn.disabled = false;
+      return;
+    } catch (err) {
+      msg.textContent = `Publication partagée impossible (${err.message}), enregistré en local.`;
+    }
+  }
+
+  const local = getLocalReviews();
+  local.unshift(review);
+  saveLocalReviews(local);
+  document.getElementById("commentText").value = "";
+  document.getElementById("visitorName").value = "";
+  chooseRating(0);
+  if (!endpoint) msg.textContent = "✅ Avis enregistré en local (configure un serveur pour le partager).";
+  startPolling();
+syncReviews(false);
+renderReviews();
+  btn.disabled = false;
+}
+
+async function deleteReview(review) {
+  const endpoint = getReviewEndpoint();
+  if (endpoint && review._key) {
+    try {
+      const base = endpoint.replace(/\.json$/, "");
+      await fetch(`${base}/${encodeURIComponent(review._key)}.json`, { method: "DELETE" });
+      await syncReviews(false);
+      return;
+    } catch {}
+  }
+  const reviews = getLocalReviews().filter(r => r.id !== review.id);
+  saveLocalReviews(reviews);
+  sharedReviewsCache = reviews;
+  startPolling();
+syncReviews(false);
+renderReviews();
+}
+
+function renderReviews() {
+  const reviews = getReviewEndpoint() ? sharedReviewsCache : getLocalReviews();
+  const list = document.getElementById("reviewsList");
+  const avg = document.getElementById("averageRating");
+  list.innerHTML = "";
+  if (!reviews.length) {
+    avg.textContent = "Pas encore de note.";
+    list.innerHTML = `<p class="muted">Aucun commentaire pour le moment.</p>`;
+    return;
+  }
+  const sum = reviews.reduce((s, r) => s + (Number(r.rating) || 0), 0);
+  avg.textContent = `Note moyenne : ${(sum / reviews.length).toFixed(1)}/5 (${reviews.length} avis)`;
+  reviews.forEach(r => {
+    const art = document.createElement("article");
+    art.className = "review";
+    const body = document.createElement("div");
+    body.className = "review-body";
+    body.innerHTML = `<strong>${escapeHtml(r.name || "Visiteur")} · ${"★".repeat(r.rating || 0)}${"☆".repeat(5 - (r.rating || 0))}</strong> <small>— ${escapeHtml(r.date || "")}</small><p style="margin:6px 0 0">${escapeHtml(r.comment || "")}</p>`;
+    const del = document.createElement("button");
+    del.className = "del-review";
+    del.type = "button";
+    del.textContent = "Supprimer";
+    del.onclick = () => deleteReview(r);
+    art.append(body, del);
+    list.appendChild(art);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+/* ================= DÉMARRAGE ================= */
+renderLearningChecklist();
+renderQuiz();
+renderMovePad();
+renderPalette();
+resetCube();
+updateBestDisplay();
+startPolling();
+syncReviews(false);
+renderReviews();
+</script>
+
+</body>
+</html>
